@@ -1,22 +1,12 @@
-import { motion } from "framer-motion";
-import { staggerContainer } from "../utils/motion";
-
 const SectionWrapper = (Component, idName) =>
   function HOC() {
     return (
-      <motion.section
-        variants={staggerContainer()}
-        initial='hidden'
-        whileInView='show'
-        viewport={{ once: true, amount: 0.25 }}
-        className='px-0 2xl:px-60 py-10 2xl:py-16 max-w-full mx-auto relative z-0'
+      <section
+        id={idName}
+        className="relative mx-auto w-full max-w-[1240px] scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
       >
-        <span className='hash-span' id={idName}>
-          &nbsp;
-        </span>
-
         <Component />
-      </motion.section>
+      </section>
     );
   };
 

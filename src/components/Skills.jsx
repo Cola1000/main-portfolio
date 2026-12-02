@@ -1,143 +1,91 @@
-import { motion } from "framer-motion";
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 
-import { skills, skillIcons } from "../data";
+import { skillIcons, skills } from "../data";
 import { SectionWrapper } from "../hoc";
-import { styles } from "../styles";
-import { textVariant } from "../utils/motion";
+import { Icon, Reveal, SectionHeading } from "./ui";
 
-const SkillsCard = ({ skill, onClick, isActive, isMobile }) => {
-  return (
-    <div
-      onClick={onClick}
-      className={`cursor-pointer sm:mb-5 p-5 max-w-xl relative sm:text-left text-center ${
-        isMobile ? "text-quaternary" : ""
-      }`}
-    >
-      {(isActive || isMobile) && (
-        <div className="absolute left-0 top-0 bottom-0 w-3 md:w-5 bg-tertiary my-6 sm:block hidden"></div>
-      )}
-      <h3
-        className={`text-xl lg:text-2xl xl:text-3xl font-bold sm:pl-8 ${
-          isActive || isMobile ? "text-quaternary" : "text-slate-600"
-        }`}
-      >
-        {skill.title}
-      </h3>
-      <p
-        className={`text-md lg:text-lg xl:text-2xl sm:font-medium pt-2 sm:pl-8 ${
-          isActive || isMobile ? "text-white" : "text-slate-600"
-        }`}
-      >
-        {skill.company_name} | {skill.date}
-      </p>
+const categoryIcon = ["server", "code", "mentor", "palette"];
+const categoryTint = [
+  "from-aqua-300 to-aqua-500",
+  "from-sky-300 to-sky-500",
+  "from-violet-300 to-violet-500",
+  "from-sakura-300 to-sakura-500",
+];
+
+// Some icons are hot-linked; if one fails, show its initials instead of a broken image.
+const SkillGlyph = ({ icon }) => {
+  const [broken, setBroken] = useState(false);
+  if (broken) {
+    const initials = icon.alt.split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase();
+    return <span className="font-jp text-sm font-extrabold text-aqua-600">{initials}</span>;
+  }
+  return <img src={icon.src} alt={icon.alt} className="h-9 w-9 object-contain" loading="lazy" onError={() => setBroken(true)} />;
+};
+
+const IconRow = ({ items, reverse }) => (
+  <div className="edge-fade overflow-hidden">
+    <div className={`flex w-max gap-3 ${reverse ? "animate-marquee-reverse" : "animate-marquee"} hover:[animation-play-state:paused]`}>
+      {[...items, ...items].map((icon, i) => (
+        <a
+          key={`${icon.alt}-${i}`}
+          href={icon.href}
+          target="_blank"
+          rel="noreferrer"
+          title={icon.alt}
+          aria-hidden={i >= items.length}
+          tabIndex={i >= items.length ? -1 : undefined}
+          className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white shadow-card ring-1 ring-black/5 transition hover:-translate-y-1 hover:ring-aqua-300"
+        >
+          <SkillGlyph icon={icon} />
+        </a>
+      ))}
     </div>
-  );
-};
-
-import { AnimatePresence, motion as m } from "framer-motion";
-
-const SkillsDetails = ({ skill, keyProp }) => {
-  return (
-    <AnimatePresence mode="wait">
-      <m.div
-        key={keyProp}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -20 }}
-        transition={{ duration: 0.3 }}
-        className="mt-5"
-      >
-        <ul className="max-w-7xl list-none space-y-8 border-4 lg:border-8 rounded-xl lg:rounded-3xl p-6">
-          {skill.details.map((detail, index) => (
-            <li
-              key={`skill-detail-${index}`}
-              className="text-white font-semibold text-[10px] xs:text-[14px] md:text-[18px] lg:text-[22px] xl:text-[28px] lg:leading-[30px]"
-              dangerouslySetInnerHTML={{ __html: detail }}
-            />
-          ))}
-        </ul>
-      </m.div>
-    </AnimatePresence>
-  );
-};
+  </div>
+);
 
 const Skills = () => {
-  const [selectedSkill, setSelectedSkill] = useState(skills[0]);
-  const [isMobile, setIsMobile] = useState(false);
-  const [detailsKey, setDetailsKey] = useState(0);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 640);
-    };
-
-    handleResize();
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, []);
-
+  const half = Math.ceil(skillIcons.length / 2);
   return (
-    <div className="sm:my-20">
-      <motion.div variants={textVariant()}>
-        <h2 className={`${styles.sectionText} text-center`}>
-          Skills
-        </h2>
-      </motion.div>
+    <>
+      <SectionHeading
+        kicker="スキル · Skills"
+        title="Toolbox"
+        subtitle="The stack I reach for, and the things I'm good at beyond code."
+      />
 
-      <div className="mt-8 overflow-hidden">
-        <div className="flex w-max items-center gap-8 animate-marquee">
-          {skillIcons.map((icon) => (
-            <a
-              key={icon.alt}
-              href={icon.href}
-              target="_blank"
-              rel="noreferrer"
-              className="shrink-0"
-            >
-              <img src={icon.src} alt={icon.alt} width="60" height="60" />
-            </a>
-          ))}
-          {skillIcons.map((icon) => (
-            <a
-              key={`${icon.alt}-dup`}
-              href={icon.href}
-              target="_blank"
-              rel="noreferrer"
-              className="shrink-0"
-              aria-hidden="true"
-              tabIndex={-1}
-            >
-              <img src={icon.src} alt={icon.alt} width="60" height="60" />
-            </a>
-          ))}
-        </div>
+      <Reveal id="skills-marquee" className="card scroll-mt-28 space-y-3 rounded-5xl bg-gradient-to-br from-white to-aqua-50 py-6">
+        <IconRow items={skillIcons.slice(0, half)} />
+        <IconRow items={skillIcons.slice(half)} reverse />
+      </Reveal>
+
+      <div className="mt-6 grid gap-5 sm:grid-cols-2">
+        {skills.map((s, i) => (
+          <Reveal
+            key={s.title}
+            delay={i * 0.06}
+            id={`skill-${i}`}
+            className="card scroll-mt-28 rounded-4xl p-6 transition hover:-translate-y-1 hover:shadow-lift"
+          >
+            <div className="flex items-center gap-4">
+              <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br text-white shadow-pill ${categoryTint[i % 4]}`}>
+                <Icon name={categoryIcon[i % 4]} className="h-6 w-6" />
+              </span>
+              <div>
+                <h3 className="text-lg font-bold text-ink">{s.title}</h3>
+                <p className="text-xs font-medium text-ink-mute">{s.details.length} focus areas</p>
+              </div>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {s.details.map((d) => (
+                <span key={d} className="rounded-full bg-aqua-50 px-3 py-1.5 text-[13px] font-medium text-ink-soft ring-1 ring-aqua-100">
+                  {d}
+                </span>
+              ))}
+            </div>
+          </Reveal>
+        ))}
       </div>
-
-      <div className="relative mt-10 md:mt-20 md:p-20 flex flex-col items-center sm:flex-row sm:items-start">
-        <div className="flex flex-col z-10 sm:w-auto sm:w-full">
-          {skills.map((skill, index) => (
-            <SkillsCard
-              key={`skill-${index}`}
-              skill={skill}
-              onClick={() => {
-                setSelectedSkill(skill);
-                setDetailsKey((k) => k + 1);
-              }}
-              isActive={selectedSkill === skill}
-              isMobile={isMobile}
-            />
-          ))}
-        </div>
-
-        <div className="justify-center z-10 sm:block hidden">
-          <SkillsDetails skill={selectedSkill} keyProp={detailsKey} />
-        </div>
-      </div>
-    </div>
+    </>
   );
 };
 

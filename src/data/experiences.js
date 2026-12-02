@@ -1,12 +1,23 @@
 import {
+  ministryOfDefense,
   LabSister,
   hmifitb,
   itb,
-  jcrc,
   genshiken
 } from "../assets";
 
 export const experiences = [
+  {
+    title: "Software Engineer Intern",
+    company_name: "Indonesian Ministry of Defense (Pusat Data dan Informasi)",
+    date: "Jun 2026 - Aug 2026",
+    details: [
+      "Developed a Project Management Software to streamline internal task tracking and reporting workflows.",
+      "Designed and implemented core modules for project lifecycle management, user coordination, and documentation.",
+      "Improved operational efficiency by enabling structured visibility across teams and reducing manual reporting overhead.",
+    ],
+    image: ministryOfDefense,
+  },
   {
     title: "Distributed Systems Laboratory Assistant",
     company_name: "Laboratorium Sistem Terdistribusi STEI ITB",
@@ -18,6 +29,7 @@ export const experiences = [
       "Acted as a technical mentor during lab sessions, helping students build <span style='color: white;'>reliable and scalable distributed solutions</span>.",
     ],
     image: LabSister,
+    logoBg: "dark",
   },
   {
     title: "Member",
@@ -51,15 +63,4 @@ export const experiences = [
     ],
     image: itb,
   },
-    {
-    title: "Club President",
-    company_name: "Japanese Research & Culture Clubs",
-    date: "2022 - 2023",
-    details: [
-      "Re-established merit of the club after pandemic era ",
-      "Created long lasting relationships between alumni and current members.",
-      "Managed to <span style='color: white;'>increase</span> the member count from 3 member to <span style='color: white;'>20+ </span>members in my reign.",
-    ],
-    image: jcrc,
-  },
-];
+  ];

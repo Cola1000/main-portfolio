@@ -3,7 +3,7 @@ import kafkaIcon from "../assets/apache-kafka.png";
 export const skillIcons = [
   {
     href: "https://www.blender.org/",
-    src: "https://download.blender.org/branding/community/blender_community_badge_white.svg",
+    src: "https://raw.githubusercontent.com/devicons/devicon/master/icons/blender/blender-original.svg",
     alt: "blender",
   },
   {

@@ -1,29 +1,166 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=M+PLUS+Rounded+1c:wght@500;800&display=swap");
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: "Montserrat", sans-serif;
+:root {
+  --page: #f3fafa;
+  --ink: #14263a;
+}
+
+html {
+  background-color: var(--page);
   scroll-behavior: smooth;
-  color-scheme: dark;
+  scroll-padding-top: 96px;
 }
 
 body {
-  background-color: #000000;
+  font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  color: var(--ink);
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-.hash-span {
-  margin-top: -100px;
-  padding-bottom: 100px;
-  display: block;
+::selection {
+  background: #84dcd8;
+  color: #14263a;
 }
 
+/* ---------- page background: soft blobs + triangle lattice + faded illustration ---------- */
+.page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at -10% -10%, rgba(132, 220, 216, 0.35), transparent 60%),
+    radial-gradient(40rem 30rem at 110% 0%, rgba(255, 179, 201, 0.25), transparent 60%),
+    radial-gradient(50rem 40rem at 90% 110%, rgba(132, 220, 216, 0.25), transparent 60%),
+    var(--page);
+}
+
+.page-bg::before {
+  /* hololive-style triangle lattice (equilateral cells, hairline strokes) */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97'%3E%3Cpath d='M0 0H56M0 48.5H56M0 97H56M-70 -24.25L14 121.25M-14 -24.25L70 121.25M42 -24.25L126 121.25M14 -24.25L-70 121.25M70 -24.25L-14 121.25M126 -24.25L42 121.25' fill='none' stroke='%2333b3ae' stroke-opacity='.12' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 56px 97px;
+  background-position: center top;
+}
+
+/* the faded illustration that sits over the lattice */
+.page-backdrop {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+  mix-blend-mode: multiply; /* her white paper background drops out, the lattice shows through */
+  /* almost hidden behind the hero (the dove lives there), stronger once you scroll */
+  opacity: calc(0.04 + var(--bd, 0) * 0.28);
+  transition: opacity 0.3s linear;
+}
+
+/* wide screens: full-height portrait on the right, cropped at the waist, fading into the page */
+@media (orientation: landscape) {
+  .page-backdrop {
+    top: -2vh;
+    right: max(-4vw, calc((100vw - 1500px) / 2));
+    height: 122vh;
+    width: auto;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 38%), linear-gradient(to bottom, #000 58%, transparent 92%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 0%, #000 38%), linear-gradient(to bottom, #000 58%, transparent 92%);
+    mask-composite: intersect;
+  }
+}
+
+/* tall screens: fill the width, keep her face in frame, fade out downwards */
+@media (orientation: portrait) {
+  .page-backdrop {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 58% 8%;
+    opacity: calc(0.03 + var(--bd, 0) * 0.17);
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 88%);
+    mask-image: linear-gradient(to bottom, #000 45%, transparent 88%);
+  }
+}
+
+/* ---------- reusable bits ---------- */
+@layer components {
+  .card {
+    @apply rounded-4xl bg-white shadow-card;
+  }
+
+  .pill {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-aqua-300/60;
+  }
+
+  .pill-solid {
+    @apply pill bg-aqua-400 text-white shadow-pill hover:bg-aqua-500 hover:-translate-y-0.5;
+  }
+
+  .pill-outline {
+    @apply pill border-2 border-ink text-ink hover:bg-ink hover:text-white;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-full bg-aqua-50 px-3 py-1 text-xs font-medium text-aqua-700 ring-1 ring-aqua-200/70;
+  }
+
+  .icon-btn {
+    @apply grid h-11 w-11 place-items-center rounded-2xl text-white shadow-pill transition-transform duration-200 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-aqua-300/60;
+  }
+
+  .kicker {
+    @apply font-jp text-xs font-extrabold uppercase tracking-[0.2em] text-aqua-600;
+  }
+}
+
+/* highlighted phrases inside experience bullet points */
+.hl {
+  color: #1f5d5c;
+  font-weight: 600;
+  background: linear-gradient(transparent 62%, rgba(132, 220, 216, 0.55) 62%);
+  border-radius: 2px;
+}
+
+/* search-jump highlight */
+.flash-ring {
+  animation: flash-ring 1.8s ease-out;
+}
+
+@keyframes flash-ring {
+  0% { box-shadow: 0 0 0 0 rgba(51, 179, 174, 0.75); }
+  40% { box-shadow: 0 0 0 14px rgba(51, 179, 174, 0.2); }
+  100% { box-shadow: 0 0 0 22px rgba(51, 179, 174, 0); }
+}
+
+/* fade the edges of horizontal scrollers */
+.edge-fade {
+  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* outlined gradient numerals (the "01" look) */
+.numeral {
+  font-weight: 800;
+  line-height: 1;
+  background: linear-gradient(135deg, #55cac5 10%, #2f9fd0 60%, #14263a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(20, 38, 58, 0.55);
+}
+
+/* ---------- canvas loader (used by Loader.jsx) ---------- */
 .canvas-loader {
   font-size: 10px;
   width: 1em;
@@ -35,215 +172,36 @@ body {
   transform: translateZ(0);
 }
 
-.wrapper {
-  height: 100vh;
-  overflow-y: auto;
-  overflow-x: hidden;
-  perspective: 10px;
-  scroll-behavior: smooth;
-}
-
-.parallax {
-  position: relative;
-  min-height: 100vh;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.parallax > * {
-  grid-area: stack;
-  animation: parallax linear;
-  animation-timeline: scroll();
-}
-
-.parallax > img {
-  width: 100%;
-}
-
-.parallax__stars {
-  --parallax-speed: 320;
-  z-index: 2;
-}
-
-.parallax__planets {
-  --parallax-speed: 290;
-  z-index: 3;
-}
-
-.parallax__sun {
-  --parallax-speed: 270;
-  z-index: 4;
-}
-
-.parallax__mountain1 {
-  --parallax-speed: 250;
-  z-index: 5;
-}
-
-.parallax__mountain2 {
-  --parallax-speed: 140;
-  z-index: 6;
-}
-
-.parallax__crater {
-  z-index: 7;
-}
-
-.parallax__content {
-  --parallax-speed: 210;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-@media (min-width: 1024px) {
-  .parallax__content {
-    flex-direction: row;
-    text-align: left;
-  }
-}
-
-@keyframes parallax {
-  to {
-    transform: translateY(calc(var(--parallax-speed) * 1vh));
-  }
-}
-
-.project-card {
-  transition: transform 0.5s ease-out;
-}
-
-.project-card img {
-  border-radius: 15px;
-}
-
-.project-card .text-left {
-  text-align: left;
-}
-
-.project-card .text-right {
-  text-align: right;
-}
-
-.streaky-glow {
-  position: relative;
-  font-family: inherit;
-  color: transparent;
-  background: linear-gradient(90deg, #fff, rgba(255, 200, 0, 0.679), #0ff, #fff);
-  background-size: 200% 200%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: glow 4s infinite alternate, streaky-move 4s linear infinite;
-}
-
-@keyframes glow {
-  0% {
-    text-shadow: 0 0 5px rgba(255, 255, 255, 0.2), 
-                 0 0 10px rgba(255, 255, 255, 0.2), 
-                 0 0 20px rgba(255, 255, 255, 0.2), 
-                 0 0 40px rgba(255, 255, 255, 0.2), 
-                 0 0 60px rgba(255, 255, 255, 0.2);
-  }
-  100% {
-    text-shadow: 0 0 5px rgba(255, 255, 255, 0.2), 
-                 0 0 10px rgba(255, 255, 255, 0.4), 
-                 0 0 20px rgba(255, 255, 255, 0.6), 
-                 0 0 40px rgba(255, 255, 255, 0.8), 
-                 0 0 60px rgba(255, 255, 255, 1);
-  }
-}
-
-@keyframes streaky-move {
-  0% {
-    background-position: 0% 0%;
-  }
-  100% {
-    background-position: 200% 200%;
-  }
-}
-
 @keyframes mulShdSpin {
-  0%, 100% {
-    box-shadow: 0em -2.6em 0em 0em #ffffff,
-                1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2),
-                2.5em 0em 0 0em rgba(255, 255, 255, 0.2),
-                1.75em 1.75em 0 0em rgba(255, 255, 255, 0.2),
-                0em 2.5em 0 0em rgba(255, 255, 255, 0.2),
-                -1.8em 1.8em 0 0em rgba(255, 255, 255, 0.2),
-                -2.6em 0em 0 0em rgba(255, 255, 255, 0.5),
-                -1.8em -1.8em 0 0em rgba(255, 255, 255, 0.7);
-  }
-  12.5% {
-    box-shadow: 0em -2.6em 0em 0em rgba(255, 255, 255, 0.7),
-                1.8em -1.8em 0 0em #ffffff,
-                2.5em 0em 0 0em rgba(255, 255, 255, 0.2),
-                1.75em 1.75em 0 0em rgba(255, 255, 255, 0.2),
-                0em 2.5em 0 0em rgba(255, 255, 255, 0.2),
-                -1.8em 1.8em 0 0em rgba(255, 255, 255, 0.2),
-                -2.6em 0em 0 0em rgba(255, 255, 255, 0.2),
-                -1.8em -1.8em 0 0em rgba(255, 255, 255, 0.5);
-  }
-  25% {
-    box-shadow: 0em -2.6em 0em 0em rgba(255, 255, 255, 0.5),
-                1.8em -1.8em 0 0em rgba(255, 255, 255, 0.7),
-                2.5em 0em 0 0em #ffffff,
-                1.75em 1.75em 0 0em rgba(255, 255, 255, 0.2),
-                0em 2.5em 0 0em rgba(255, 255, 255, 0.2),
-                -1.8em 1.8em 0 0em rgba(255, 255, 255, 0.2),
-                -2.6em 0em 0 0em rgba(255, 255, 255, 0.2),
-                -1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2);
-  }
-  37.5% {
-    box-shadow: 0em -2.6em 0em 0em rgba(255, 255, 255, 0.2),
-                1.8em -1.8em 0 0em rgba(255, 255, 255, 0.5),
-                2.5em 0em 0 0em rgba(255, 255, 255, 0.7),
-                1.75em 1.75em 0 0em #ffffff,
-                0em 2.5em 0 0em rgba(255, 255, 255, 0.2),
-                -1.8em 1.8em 0 0em rgba(255, 255, 255, 0.2),
-                -2.6em 0em 0 0em rgba(255, 255, 255, 0.2),
-                -1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2);
-  }
-  50% {
-    box-shadow: 0em -2.6em 0em 0em rgba(255, 255, 255, 0.2),
-                1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2),
-                2.5em 0em 0 0em rgba(255, 255, 255, 0.5),
-                1.75em 1.75em 0 0em rgba(255, 255, 255, 0.7),
-                0em 2.5em 0 0em #ffffff,
-                -1.8em 1.8em 0 0em rgba(255, 255, 255, 0.2),
-                -2.6em 0em 0 0em rgba(255, 255, 255, 0.2),
-                -1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2);
-  }
-  62.5% {
-    box-shadow: 0em -2.6em 0em 0em rgba(255, 255, 255, 0.2),
-                1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2),
-                2.5em 0em 0 0em rgba(255, 255, 255, 0.2),
-                1.75em 1.75em 0 0em rgba(255, 255, 255, 0.5),
-                0em 2.5em 0 0em rgba(255, 255, 255, 0.7),
-                -1.8em 1.8em 0 0em #ffffff,
-                -2.6em 0em 0 0em rgba(255, 255, 255, 0.2),
-                -1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2);
-  }
-  75% {
-    box-shadow: 0em -2.6em 0em 0em rgba(255, 255, 255, 0.2),
-                1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2),
-                2.5em 0em 0 0em rgba(255, 255, 255, 0.2),
-                1.75em 1.75em 0 0em rgba(255, 255, 255, 0.2),
-                0em 2.5em 0 0em rgba(255, 255, 255, 0.5),
-                -1.8em 1.8em 0 0em rgba(255, 255, 255, 0.7),
-                -2.6em 0em 0 0em #ffffff,
-                -1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2);
-  }
-  87.5% {
-    box-shadow: 0em -2.6em 0em 0em rgba(255, 255, 255, 0.2),
-                1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2),
-                2.5em 0em 0 0em rgba(255, 255, 255, 0.2),
-                1.75em 1.75em 0 0em rgba(255, 255, 255, 0.2),
-                0em 2.5em 0 0em rgba(255, 255, 255, 0.5),
-                -2.6em 0em 0 0em rgba(255, 255, 255, 0.7),
-                -1.8em -1.8em 0 0em #ffffff;
+  0%, 100% { box-shadow: 0em -2.6em 0em 0em #33b3ae, 1.8em -1.8em 0 0em rgba(51,179,174,0.2), 2.5em 0em 0 0em rgba(51,179,174,0.2), 1.75em 1.75em 0 0em rgba(51,179,174,0.2), 0em 2.5em 0 0em rgba(51,179,174,0.2), -1.8em 1.8em 0 0em rgba(51,179,174,0.2), -2.6em 0em 0 0em rgba(51,179,174,0.5), -1.8em -1.8em 0 0em rgba(51,179,174,0.7); }
+  25% { box-shadow: 0em -2.6em 0em 0em rgba(51,179,174,0.5), 1.8em -1.8em 0 0em rgba(51,179,174,0.7), 2.5em 0em 0 0em #33b3ae, 1.75em 1.75em 0 0em rgba(51,179,174,0.2), 0em 2.5em 0 0em rgba(51,179,174,0.2), -1.8em 1.8em 0 0em rgba(51,179,174,0.2), -2.6em 0em 0 0em rgba(51,179,174,0.2), -1.8em -1.8em 0 0em rgba(51,179,174,0.2); }
+  50% { box-shadow: 0em -2.6em 0em 0em rgba(51,179,174,0.2), 1.8em -1.8em 0 0em rgba(51,179,174,0.2), 2.5em 0em 0 0em rgba(51,179,174,0.5), 1.75em 1.75em 0 0em rgba(51,179,174,0.7), 0em 2.5em 0 0em #33b3ae, -1.8em 1.8em 0 0em rgba(51,179,174,0.2), -2.6em 0em 0 0em rgba(51,179,174,0.2), -1.8em -1.8em 0 0em rgba(51,179,174,0.2); }
+  75% { box-shadow: 0em -2.6em 0em 0em rgba(51,179,174,0.2), 1.8em -1.8em 0 0em rgba(51,179,174,0.2), 2.5em 0em 0 0em rgba(51,179,174,0.2), 1.75em 1.75em 0 0em rgba(51,179,174,0.2), 0em 2.5em 0 0em rgba(51,179,174,0.5), -1.8em 1.8em 0 0em rgba(51,179,174,0.7), -2.6em 0em 0 0em #33b3ae, -1.8em -1.8em 0 0em rgba(51,179,174,0.2); }
+}
+
+/* ---------- hero ---------- */
+.hero-canvas {
+  clip-path: inset(0 round 0 0 32px 32px);
+}
+
+@media (min-width: 768px) {
+  .hero-canvas {
+    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.5) 30%, #000 50%);
+    mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.5) 30%, #000 50%);
   }
 }
+
+@keyframes dash {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Tailwind 3.2 has no line-clamp utilities */
+.line-clamp-3,
+.line-clamp-4 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.line-clamp-3 { -webkit-line-clamp: 3; }
+.line-clamp-4 { -webkit-line-clamp: 4; }

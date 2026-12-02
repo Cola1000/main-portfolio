@@ -1,26 +1,7 @@
 export const navLinks = [
-  {
-    id: "hero",
-    title: "Hero",
-  },
-  {
-    id: "portfolio",
-    title: "Portfolio",
-  },
-  {
-    id: "experience",
-    title: "Experience",
-  },
-  {
-    id: "skills",
-    title: "Skills",
-  },
-  {
-    id: "papers",
-    title: "Papers",
-  },
-  {
-    id: "contact",
-    title: "Contact",
-  },
+  { id: "hero", title: "Home" },
+  { id: "portfolio", title: "Work" },
+  { id: "experience", title: "Journey" },
+  { id: "skills", title: "Skills" },
+  { id: "papers", title: "Papers" },
 ];

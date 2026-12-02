@@ -1,177 +1,214 @@
-import { motion, useAnimation } from "framer-motion";
-import React, { useEffect, useRef, useState } from "react";
-import { useInView } from "react-intersection-observer";
+import { AnimatePresence, motion } from "framer-motion";
+import { forwardRef, useEffect, useRef, useState } from "react";
 
 import { portfolio } from "../data";
 import { SectionWrapper } from "../hoc";
-import { styles } from "../styles";
-import { fadeIn, textVariant } from "../utils/motion";
+import { Icon, SectionHeading, goToSection } from "./ui";
 
-const ProjectCard = ({
-  index,
-  name,
-  description,
-  image,
-  href,
-}) => {
-  const controls = useAnimation();
-  const { ref, inView } = useInView({
-    threshold: 0.1,
-  });
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [isHovering, setIsHovering] = useState(false);
+const PAGE_SIZE = 6;
 
-  useEffect(() => {
-    if (inView) {
-      controls.start("show");
-    }
-  }, [controls, inView]);
+const FILTERS = [
+  { id: "all", label: "All" },
+  { id: "systems", label: "Systems" },
+  { id: "web", label: "Web" },
+  { id: "creative", label: "Creative" },
+];
 
-  const handleMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setMousePosition({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
+const linkLabel = (href) => {
+  if (!href) return null;
+  if (href.includes("github.com")) return "GitHub";
+  if (href.includes("steampowered")) return "Steam";
+  return "Open";
+};
+
+const ProjectCard = forwardRef(({ project, index }, outerRef) => {
+  const ref = useRef(null);
+  const [tilt, setTilt] = useState({ x: 0, y: 0, mx: 50, my: 50, on: false });
+
+  const onMove = (e) => {
+    const r = ref.current.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    setTilt({ x: (0.5 - py) * 8, y: (px - 0.5) * 10, mx: px * 100, my: py * 100, on: true });
   };
 
-  const isEven = index % 2 === 0;
+  const label = linkLabel(project.href);
 
   return (
-    <motion.div
-      ref={ref}
-      animate={controls}
-      initial="hidden"
-      variants={fadeIn("up", "spring", 0, 0.75)}
-      className={`w-full mt-[-2px] flex flex-col md:flex-row ${isEven ? "md:flex-row" : "md:flex-row-reverse"} gap-5`}
+    <motion.article
+      ref={outerRef}
+      layout
+      id={`project-${index}`}
+      initial={{ opacity: 0, y: 30, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      transition={{ type: "spring", stiffness: 140, damping: 20 }}
+      className="scroll-mt-28 rounded-4xl [perspective:1000px]"
     >
-      <div 
-        className='relative w-full md:w-3/5 overflow-hidden'
-        onMouseMove={handleMouseMove}
-        onMouseEnter={() => setIsHovering(true)}
-        onMouseLeave={() => setIsHovering(false)}
+      <div
+        ref={ref}
+        onMouseMove={onMove}
+        onMouseLeave={() => setTilt((t) => ({ ...t, x: 0, y: 0, on: false }))}
+        className="card group relative flex h-full flex-col p-3 transition-[transform,box-shadow] duration-200 ease-out hover:shadow-lift"
+        style={{ transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`, transformStyle: "preserve-3d" }}
       >
-        {/* Grayscale base image */}
-        <img
-          src={image}
-          alt='project_image'
-          className='w-full h-auto object-cover md:rounded-3xl grayscale'
-        />
-        
-        {/* Colored spotlight overlay */}
-        {isHovering && (
-          <div
-            className='absolute inset-0 pointer-events-none md:rounded-3xl overflow-hidden'
+        <div className="relative aspect-[16/10] overflow-hidden rounded-3xl bg-aqua-50">
+          <img
+            src={project.image}
+            alt={`${project.name} screenshot`}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+          <span className="absolute inset-0 bg-gradient-to-t from-ink/40 via-transparent to-transparent" />
+          <span className="absolute left-3 top-3 flex gap-1.5">
+            {(project.categories || []).map((c) => (
+              <span key={c} className="rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-ink backdrop-blur">
+                {c}
+              </span>
+            ))}
+          </span>
+          {/* cursor-following sheen */}
+          <span
+            className="pointer-events-none absolute inset-0 transition-opacity duration-300"
             style={{
-              maskImage: `radial-gradient(circle 400px at ${mousePosition.x}px ${mousePosition.y}px, black 50%, transparent 100%)`,
-              WebkitMaskImage: `radial-gradient(circle 400px at ${mousePosition.x}px ${mousePosition.y}px, black 50%, transparent 100%)`,
+              opacity: tilt.on ? 1 : 0,
+              background: `radial-gradient(420px circle at ${tilt.mx}% ${tilt.my}%, rgba(255,255,255,0.35), transparent 45%)`,
             }}
-          >
-            <img
-              src={image}
-              alt='project_image'
-              className='w-full h-auto object-cover md:rounded-3xl'
-            />
-          </div>
-        )}
-      </div>
+          />
+        </div>
 
-        <div className={`w-full md:w-2/5 px-6 md:p-16 flex flex-col justify-center ${isEven ? "text-left md:text-left" : "text-left md:text-right"}`}>
-          <h3 className='text-white font-medium text-md sm:text-lg md:text-xl lg:text-2xl xl:text-3xl 2xl:text-4xl lg:text-5xl leading-tight'>{name}</h3>
-          <p className='mt-4 text-secondary text-sm sm:text-xs md:text-sm lg:text-md xl:text-lg 2xl:text-xl'>{description}</p>
-          
-          {href && (
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`mt-6 inline-block px-6 py-3 border-2 border-white text-white font-bold text-sm sm:text-base md:text-lg hover:bg-white hover:text-black transition-all ${isEven ? "md:mr-auto" : "md:ml-auto"}`}
-              style={{
-                boxShadow: '4px 4px 0px 0px rgba(255, 255, 255, 0.3)',
-              }}
-            >
-              More →
-            </a>
+        <div className="flex flex-1 flex-col px-2 pb-2 pt-4" style={{ transform: "translateZ(30px)" }}>
+          <h3 className="text-lg font-bold leading-snug text-ink sm:text-xl">{project.name}</h3>
+          <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-ink-soft">{project.description}</p>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {(project.tags || []).map((t) => (
+              <span key={t} className="chip">
+                {t}
+              </span>
+            ))}
+          </div>
+          {label && (
+            <div className="mt-auto pt-4">
+              <a
+                href={project.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-aqua-600 transition-all hover:gap-2.5 hover:text-aqua-700"
+              >
+                View on {label}
+                <Icon name="arrowUpRight" className="h-4 w-4" strokeWidth={2.6} />
+              </a>
+            </div>
           )}
         </div>
-      </motion.div>
+      </div>
+    </motion.article>
+  );
+});
+
+ProjectCard.displayName = "ProjectCard";
+
+const Pager = ({ page, pages, total, onPage }) => {
+  const from = page * PAGE_SIZE + 1;
+  const to = Math.min(total, (page + 1) * PAGE_SIZE);
+  const arrow = "grid h-11 w-11 place-items-center rounded-full bg-white text-ink shadow-card ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:bg-aqua-400 hover:text-white disabled:pointer-events-none disabled:opacity-35";
+  return (
+    <nav className="mt-10 flex flex-wrap items-center justify-center gap-2.5" aria-label="Project pages">
+      <button className={arrow} onClick={() => onPage(page - 1)} disabled={page === 0} aria-label="Previous page">
+        <Icon name="chevronLeft" className="h-5 w-5" strokeWidth={2.8} />
+      </button>
+      {Array.from({ length: pages }, (_, i) => (
+        <button
+          key={i}
+          onClick={() => onPage(i)}
+          aria-current={i === page ? "page" : undefined}
+          aria-label={`Page ${i + 1}`}
+          className={`h-11 min-w-[44px] rounded-full px-3 text-sm font-bold transition ${
+            i === page ? "bg-ink text-white shadow-pill" : "bg-white text-ink-soft shadow-card hover:-translate-y-0.5 hover:text-ink"
+          }`}
+        >
+          {String(i + 1).padStart(2, "0")}
+        </button>
+      ))}
+      <button className={arrow} onClick={() => onPage(page + 1)} disabled={page === pages - 1} aria-label="Next page">
+        <Icon name="chevronRight" className="h-5 w-5" strokeWidth={2.8} />
+      </button>
+      <span className="w-full text-center text-xs font-semibold text-ink-mute sm:ml-2 sm:w-auto">
+        {from}–{to} of {total}
+      </span>
+    </nav>
   );
 };
 
 const Portfolio = () => {
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 3;
-  const componentRef = useRef(null);
-  
-  const totalPages = Math.ceil(portfolio.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentItems = portfolio.slice(startIndex, endIndex);
+  const [filter, setFilter] = useState("all");
+  const [page, setPage] = useState(0);
 
-  const handleNextPage = () => {
-    if (currentPage < totalPages) {
-      setCurrentPage(currentPage + 1);
-      componentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+  // search jumps to a project: make sure it isn't filtered out and its page is showing
+  useEffect(() => {
+    const onReveal = (e) => {
+      const m = /^project:(\d+)$/.exec(String(e.detail));
+      if (!m) return;
+      setFilter("all");
+      setPage(Math.floor(Number(m[1]) / PAGE_SIZE));
+    };
+    window.addEventListener("rb:reveal", onReveal);
+    return () => window.removeEventListener("rb:reveal", onReveal);
+  }, []);
+
+  const visible = portfolio
+    .map((p, i) => ({ p, i }))
+    .filter(({ p }) => filter === "all" || (p.categories || []).includes(filter));
+  const pages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const current = Math.min(page, pages - 1);
+  const shown = visible.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
+
+  const changeFilter = (f) => {
+    setFilter(f);
+    setPage(0);
   };
 
-  const handlePrevPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage(currentPage - 1);
-      componentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+  const turnPage = (next) => {
+    setPage(Math.max(0, Math.min(next, pages - 1)));
+    const section = document.getElementById("portfolio");
+    if (section && section.getBoundingClientRect().top < 0) goToSection("portfolio");
   };
 
   return (
-    <div ref={componentRef} className='text-center md:text-left md:px-20 lg:px-40'>
-      <motion.div variants={textVariant()}>
-        <h2 className={`${styles.sectionText}`}>Portfolio</h2>
+    <>
+      <SectionHeading
+        kicker="作品 · Works"
+        title="Projects"
+        subtitle="Things I've built, from peer-to-peer networks to fan games. Hover to tilt; filter by what you care about."
+        action={
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter projects">
+            {FILTERS.map((f) => (
+              <button
+                key={f.id}
+                role="tab"
+                aria-selected={filter === f.id}
+                onClick={() => changeFilter(f.id)}
+                className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                  filter === f.id ? "bg-ink text-white shadow-pill" : "bg-white text-ink-soft shadow-card hover:text-ink"
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        }
+      />
+
+      <motion.div layout className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <AnimatePresence mode="popLayout">
+          {shown.map(({ p, i }) => (
+            <ProjectCard key={p.name} project={p} index={i} />
+          ))}
+        </AnimatePresence>
       </motion.div>
 
-      <div className='mt-10 md:mt-20 flex flex-col gap-10 md:gap-20'>
-        {currentItems.map((project, index) => (
-          <ProjectCard key={`project-${index}`} index={startIndex + index} {...project} />
-        ))}
-      </div>
-
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-4 mt-16">
-          <button
-            onClick={handlePrevPage}
-            disabled={currentPage === 1}
-            className={`px-6 py-3 border-2 border-white text-white font-bold text-sm sm:text-base transition-all ${
-              currentPage === 1
-                ? 'opacity-30 cursor-not-allowed'
-                : 'hover:bg-white hover:text-black'
-            }`}
-            style={{
-              boxShadow: currentPage === 1 ? 'none' : '4px 4px 0px 0px rgba(255, 255, 255, 0.3)',
-            }}
-          >
-            ← Previous
-          </button>
-          
-          <span className="text-white text-sm sm:text-base">
-            Page {currentPage} of {totalPages}
-          </span>
-          
-          <button
-            onClick={handleNextPage}
-            disabled={currentPage === totalPages}
-            className={`px-6 py-3 border-2 border-white text-white font-bold text-sm sm:text-base transition-all ${
-              currentPage === totalPages
-                ? 'opacity-30 cursor-not-allowed'
-                : 'hover:bg-white hover:text-black'
-            }`}
-            style={{
-              boxShadow: currentPage === totalPages ? 'none' : '4px 4px 0px 0px rgba(255, 255, 255, 0.3)',
-            }}
-          >
-            Next →
-          </button>
-        </div>
-      )}
-    </div>
+      {pages > 1 && <Pager page={current} pages={pages} total={visible.length} onPage={turnPage} />}
+    </>
   );
 };
 

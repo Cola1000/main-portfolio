@@ -1,189 +1,147 @@
-import React, { useEffect, useState, useRef } from "react";
-import { Link } from "react-router-dom";
-import { close, menu } from "../assets";
-import { navLinks } from "../data";
+import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+
+import { links, navLinks } from "../data";
+import { openSearch } from "./Search";
+import { Icon, goToSection } from "./ui";
+
+const SECTION_IDS = [...navLinks.map((n) => n.id), "contact"];
+
+const useActiveSection = () => {
+  const [active, setActive] = useState("hero");
+  useEffect(() => {
+    const els = SECTION_IDS.map((id) => document.getElementById(id)).filter(Boolean);
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => e.isIntersecting && setActive(e.target.id));
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  return active;
+};
 
 const Navbar = () => {
-  const [active, setActive] = useState("hero");
-  const [toggle, setToggle] = useState(false);
-  const [barPosition, setBarPosition] = useState(0);
-  const isScrollingRef = useRef(false);
-  const navItemRefs = useRef([]);
-
-  const scrollToSection = (id) => {
-    const element = document.getElementById(id);
-    const wrapper = document.querySelector(".wrapper");
-
-    if (!element) return;
-
-    // Disable observer updates during programmatic scroll
-    isScrollingRef.current = true;
-
-    if (wrapper) {
-      const top =
-        element.getBoundingClientRect().top +
-        wrapper.scrollTop -
-        wrapper.getBoundingClientRect().top;
-
-      // Custom smooth scroll with easing
-      const startPosition = wrapper.scrollTop;
-      const distance = top - startPosition;
-      const duration = 1000; // 1 second
-      let startTime = null;
-
-      const easeInOutCubic = (t) => {
-        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      };
-
-      const animation = (currentTime) => {
-        if (startTime === null) startTime = currentTime;
-        const timeElapsed = currentTime - startTime;
-        const progress = Math.min(timeElapsed / duration, 1);
-        const ease = easeInOutCubic(progress);
-
-        wrapper.scrollTop = startPosition + distance * ease;
-
-        if (timeElapsed < duration) {
-          requestAnimationFrame(animation);
-        } else {
-          // Re-enable observer updates after scroll completes
-          isScrollingRef.current = false;
-        }
-      };
-
-      requestAnimationFrame(animation);
-    } else {
-      element.scrollIntoView({ behavior: "smooth", block: "start" });
-      // Re-enable after estimated scroll time
-      setTimeout(() => {
-        isScrollingRef.current = false;
-      }, 1000);
-    }
-  };
+  const active = useActiveSection();
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const sections = document.querySelectorAll("div[id]");
-    const wrapper = document.querySelector(".wrapper");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        // Only update active if not programmatically scrolling
-        if (isScrollingRef.current) return;
-        
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActive(entry.target.id);
-          }
-        });
-      },
-      {
-        root: wrapper,
-        threshold: 0.2,
-      }
-    );
-
-    sections.forEach((section) => observer.observe(section));
-
-    return () => sections.forEach((section) => observer.unobserve(section));
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Update bar position when active changes
-  useEffect(() => {
-    const activeIndex = navLinks.findIndex(nav => nav.id === active);
-    if (activeIndex >= 0 && navItemRefs.current[activeIndex]) {
-      const item = navItemRefs.current[activeIndex];
-      setBarPosition(item.offsetTop);
-    }
-  }, [active]);
-
   return (
-    <nav
-      className={`w-full flex items-center bg-gradient-to-b from-black sm:bg-none p-8 sm:px-16 sm:py-10 fixed z-40 pointer-events-none transition-opacity duration-500 ${
-        active === "hero" ? "opacity-0" : "opacity-100"
-      }`}
-    >
-      <div className='w-full flex justify-between items-start mx-auto'>
-        <Link
-          to='/'
-          className='flex items-start'
-          onClick={() => {
-            setActive("hero");
-            window.scrollTo(0, 0);
-          }}
-        >
-          <p className='text-white text-[26px] lg:text-[36px] font-bold pointer-events-auto cursor-pointer flex'>
-            RB
-          </p>
-        </Link>
-
-        <ul className='list-none hidden sm:flex flex-col gap-5 relative'>
-          {/* Sliding highlight bar */}
-          <div 
-            className="absolute right-[-30px] w-2 h-6 lg:h-8 bg-white transition-all duration-500 ease-in-out"
-            style={{
-              top: `${barPosition}px`,
-            }}
-          />
-          {navLinks.map((nav, index) => (
-            <li
-              key={nav.id}
-              ref={el => navItemRefs.current[index] = el}
-              className={`relative flex items-center ${
-                active === nav.id ? "text-white" : "text-slate-500"
-              } hover:text-white text-[18px] lg:text-[24px] font-bold pointer-events-auto cursor-pointer transition-colors duration-300`}
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+          scrolled ? "bg-white/75 shadow-[0_8px_30px_-20px_rgba(20,38,58,0.5)] backdrop-blur-xl" : "bg-transparent"
+        }`}
+      >
+        <nav className="mx-auto flex h-[72px] max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-8">
+          {/* left: search */}
+          <div className="flex items-center gap-2.5 justify-self-start">
+            <button
+              onClick={() => openSearch()}
+              className="icon-btn bg-aqua-400 hover:bg-aqua-500"
+              title="Search (Ctrl + K)"
+              aria-label="Search the site"
             >
-              <a 
-                href={`#${nav.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  setActive(nav.id);
-                  scrollToSection(nav.id);
-                }}
-              >
-                {nav.title}
-              </a>
-            </li>
-          ))}
-        </ul>
+              <Icon name="search" className="h-5 w-5" strokeWidth={2.4} />
+            </button>
+          </div>
 
-        <div className='sm:hidden flex flex-1 justify-end items-center'>
-          <img
-            src={toggle ? close : menu}
-            alt='menu'
-            className='w-[28px] h-[28px] object-contain pointer-events-auto cursor-pointer'
-            onClick={() => setToggle(!toggle)}
-          />
-
-          <div
-            className={`${
-              !toggle ? "hidden" : "flex"
-            } p-6 absolute top-20 right-0 mx-4 my-2 min-w-[140px] z-30 rounded-xl`}
-          >
-            <ul className='list-none flex justify-end items-start flex-1 flex-col gap-4'>
-              {navLinks.map((nav) => (
-                <li
-                  key={nav.id}
-                  className={`font-poppins font-medium cursor-pointer text-[16px] ${
-                    active === nav.id ? "text-quaternary" : "text-secondary"
+          {/* centre: tabs */}
+          <ul className="hidden items-center gap-1 md:flex lg:gap-3">
+            {navLinks.map((nav) => (
+              <li key={nav.id}>
+                <a
+                  href={`#${nav.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    goToSection(nav.id);
+                  }}
+                  className={`relative block px-3 py-2 text-[15px] font-semibold transition-colors lg:text-base ${
+                    active === nav.id ? "text-ink" : "text-ink-mute hover:text-ink"
                   }`}
                 >
-                  <a 
-                    href={`#${nav.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setToggle(!toggle);
-                      setActive(nav.id);
-                      scrollToSection(nav.id);
-                    }}
-                  >
-                    {nav.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
+                  {nav.title}
+                  {active === nav.id && (
+                    <motion.span
+                      layoutId="nav-underline"
+                      className="absolute inset-x-3 -bottom-0.5 h-[3px] rounded-full bg-ink"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          {/* right: conversion CTAs */}
+          <div className="flex items-center gap-2.5 justify-self-end">
+            <a href={links.cv} target="_blank" rel="noopener noreferrer" className="pill-outline hidden py-1.5 sm:inline-flex">
+              Résumé
+            </a>
+            <a
+              href="#contact"
+              onClick={(e) => {
+                e.preventDefault();
+                goToSection("contact");
+              }}
+              className={`pill-solid py-2 ${active === "contact" ? "ring-4 ring-aqua-200" : ""}`}
+            >
+              Let&apos;s talk
+            </a>
           </div>
-        </div>
-      </div>
-    </nav>
+        </nav>
+      </header>
+
+      {/* mobile floating tab bar */}
+      <nav
+        className="fixed inset-x-3 bottom-3 z-50 md:hidden"
+        aria-label="Section navigation"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
+        <ul className="mx-auto flex max-w-md items-center justify-between rounded-full bg-white/90 px-3 py-2 shadow-lift ring-1 ring-black/5 backdrop-blur-xl">
+          {[
+            { id: "hero", icon: "home", label: "Home" },
+            { id: "portfolio", icon: "grid", label: "Work" },
+            { id: "search", icon: "search", label: "Search" },
+            { id: "experience", icon: "route", label: "Journey" },
+            { id: "contact", icon: "message", label: "Contact" },
+          ].map((t) =>
+            t.id === "search" ? (
+              <li key={t.id}>
+                <button
+                  onClick={() => openSearch()}
+                  className="-mt-7 grid h-14 w-14 place-items-center rounded-full bg-aqua-400 text-white shadow-pill ring-4 ring-white"
+                  aria-label="Search the site"
+                >
+                  <Icon name="search" className="h-6 w-6" strokeWidth={2.4} />
+                </button>
+              </li>
+            ) : (
+              <li key={t.id}>
+                <button
+                  onClick={() => goToSection(t.id)}
+                  className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-semibold ${
+                    active === t.id ? "text-aqua-600" : "text-ink-mute"
+                  }`}
+                  aria-label={t.label}
+                >
+                  <Icon name={t.icon} className="h-5 w-5" />
+                  {t.label}
+                </button>
+              </li>
+            )
+          )}
+        </ul>
+      </nav>
+    </>
   );
 };
 
