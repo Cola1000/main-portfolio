@@ -12,7 +12,7 @@ const Compact = () => {
     e.preventDefault();
     setShowTransition(true);
     setTimeout(() => {
-      window.location.href = "/";
+      window.location.href = import.meta.env.BASE_URL;
     }, 1500);
   };
   return (

@@ -4,5 +4,6 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   assetsInclude: ['**/*.glb', '**/*.gltf'],
-  base: "/",
+  // GitHub Pages serves this repo at /main-portfolio/ (the Dockerfile overrides this with --base=/)
+  base: "/main-portfolio/",
 })

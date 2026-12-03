@@ -11,7 +11,7 @@ const emit = () => listeners.forEach((l) => l());
 
 const getAudio = () => {
   if (!audio && typeof Audio !== "undefined") {
-    audio = new Audio("/bgm.mp3");
+    audio = new Audio(`${import.meta.env.BASE_URL}bgm.mp3`);
     audio.loop = true;
     audio.volume = 1;
     audio.addEventListener("play", emit);

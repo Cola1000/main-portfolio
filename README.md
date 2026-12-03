@@ -16,6 +16,4 @@ I built myself a 3D developer portfolio website to replace my minimal portfolio.
 - GitHub - Version control, CI/CD, and Deployment
 
 ## Extra Resources & Credits
-- [Template by ForrestKnight](https://www.youtube.com/@fknight)
-- [Position Animation by Teshank](https://github.com/teshank2137/portfolio)
-- [3D Anime Model made with VRoidStudio]
+- [Design/Inspiration](https://pin.it/iMW5INsdd)

@@ -52,7 +52,7 @@ const PageBackground = () => {
 
   return (
     <div ref={ref} className="page-bg" aria-hidden="true">
-      <img src="/faded_backdrop.jpg" alt="" className="page-backdrop" decoding="async" draggable="false" />
+      <img src={`${import.meta.env.BASE_URL}faded_backdrop.jpg`} alt="" className="page-backdrop" decoding="async" draggable="false" />
       <Triangle className="absolute left-[4%] top-[18vh] h-24 w-24 animate-floaty text-aqua-300/40" style={{ "--r": "-18deg" }} />
       <Triangle className="absolute left-[44%] top-[9vh] hidden h-12 w-12 animate-floaty text-aqua-300/50 md:block" style={{ "--r": "24deg", animationDelay: "1.5s" }} />
       <Triangle className="absolute right-[6%] top-[70vh] h-16 w-16 animate-floaty text-sakura-300/40" style={{ "--r": "12deg", animationDelay: "0.8s" }} />
@@ -120,8 +120,11 @@ const AppContent = () => (
   </>
 );
 
+// "/main-portfolio/" on GitHub Pages, "/" in Docker; no trailing slash so "/main-portfolio" also matches
+const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
+
 const App = () => (
-  <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+  <BrowserRouter basename={basename} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
     <AppContent />
   </BrowserRouter>
 );
