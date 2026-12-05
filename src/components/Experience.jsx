@@ -37,7 +37,7 @@ const Experience = () => {
       <SectionHeading
         kicker="経歴 · Journey"
         title="Experience"
-        subtitle="Where I've worked, taught, and built things with others."
+        subtitle=""
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">

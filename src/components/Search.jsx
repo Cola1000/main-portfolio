@@ -16,7 +16,7 @@ export const POPULAR_SEARCHES = [
   "distributed systems",
   "holocure",
   "toon shading",
-  "kafka",
+  "kubernetes",
   "arch linux",
 ];
 
@@ -100,7 +100,7 @@ const buildIndex = () => [
   })),
   ...skillIcons.map((s) => ({
     type: "Tech",
-    title: s.alt.charAt(0).toUpperCase() + s.alt.slice(1),
+    title: s.name || s.alt.charAt(0).toUpperCase() + s.alt.slice(1),
     subtitle: "In my toolbox",
     image: s.src,
     target: "skills-marquee",

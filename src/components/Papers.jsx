@@ -74,7 +74,7 @@ const Papers = () => (
     <SectionHeading
       kicker="論文 · Writing"
       title="Papers & Stories"
-      subtitle="Papers challenge our theory; writing them challenges our clarity."
+      subtitle=""
     />
     <div className="grid gap-6 md:grid-cols-2">
       {papers.map((p, i) => (

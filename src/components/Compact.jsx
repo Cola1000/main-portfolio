@@ -110,7 +110,7 @@ const Compact = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <h3 className="text-sm font-semibold text-gray-600 uppercase mb-2">Programming Languages</h3>
-              <p className="text-gray-700">Python, C/C++, Java, JavaScript/TypeScript, Go, PHP, Assembly</p>
+              <p className="text-gray-700">Python, C/C++, JavaScript/TypeScript</p>
             </div>
 
             <div>
@@ -120,27 +120,22 @@ const Compact = () => {
 
             <div>
               <h3 className="text-sm font-semibold text-gray-600 uppercase mb-2">Web Development</h3>
-              <p className="text-gray-700">React, Tailwind, Node.js, FastAPI, Svelte, Laravel, HTML, CSS, ThreeJS</p>
+              <p className="text-gray-700">React, Svelte, Laravel, ThreeJS</p>
             </div>
 
             <div>
               <h3 className="text-sm font-semibold text-gray-600 uppercase mb-2">Distributed System & Infrastructure</h3>
-              <p className="text-gray-700">Docker, Kubernetes, Apache Kafka, RabbitMQ, GraphQL, NGINX</p>
+              <p className="text-gray-700">Docker, Kubernetes, NGINX</p>
             </div>
 
             <div>
               <h3 className="text-sm font-semibold text-gray-600 uppercase mb-2">Database</h3>
-              <p className="text-gray-700">SQL, Redis, PostgreSQL, CockroachDB, MongoDB, MySQL, Oracle</p>
+              <p className="text-gray-700">Redis, PostgreSQL, Oracle</p>
             </div>
 
             <div>
               <h3 className="text-sm font-semibold text-gray-600 uppercase mb-2">Creative</h3>
-              <p className="text-gray-700">Clip Studio Paint, Blender, Adobe Premiere Pro, Adobe Photoshop</p>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-semibold text-gray-600 uppercase mb-2">Tools & Others</h3>
-              <p className="text-gray-700">Git, RESTful API, Bash, Windows Batch Scripting, Linux/UNIX Operating Systems, SSH</p>
+              <p className="text-gray-700">Clip Studio Paint, Blender, Adobe</p>
             </div>
           </div>
         </section>

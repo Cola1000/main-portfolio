@@ -179,7 +179,7 @@ const Portfolio = () => {
       <SectionHeading
         kicker="作品 · Works"
         title="Projects"
-        subtitle="Things I've built, from peer-to-peer networks to fan games. Hover to tilt; filter by what you care about."
+        subtitle=""
         action={
           <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter projects">
             {FILTERS.map((f) => (
